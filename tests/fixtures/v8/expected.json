@@ -1,0 +1,15 @@
+{
+  "notes": {},
+  "boards": {
+    "GTD/Board.base": {
+      "removed": [
+        "  - type: kanban"
+      ],
+      "added": [
+        "  - type: base-board"
+      ]
+    }
+  },
+  "claudeKeep": "# My vault\n\nI write in Polish and English. Never touch `Private/`.\n\n# Reading notes\n\nBook notes go in `Private/`, one file per book.",
+  "readmeKeep": "# My vault\n\nNotes since 2019."
+}

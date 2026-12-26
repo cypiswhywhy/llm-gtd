@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-There is no product code, no build, no test suite, no dependencies (the one script,
-`docs/demo/render.mjs`, only renders the README video). The repo is a **Claude Code plugin
+There is no product code, no build, no dependencies. The only scripts are `docs/demo/render.mjs`,
+which renders the README video, and the upgrade check in `tests/`. The repo is a **Claude Code plugin
 marketplace with one plugin, `gtd`**. Installed into an Obsidian vault with `--scope project`, its
 `/gtd:install` skill writes the GTD system (schema, board, template, web-clipper template, the
 separate Pocket board) into that vault, and its other skills — `/gtd:triage`, `/gtd:review`,
@@ -25,6 +25,7 @@ mirror any more.
 | `install.md`, `install.html` | Short install instructions, as markdown and as a web page. `install.html`'s copy button copies the JSON string in `#prompt-data` — the two install commands. |
 | `import-notion.md` | **Deliberately not a skill.** Standalone paste-in prompt for bulk-loading a Notion / CSV export into an installed vault — edit it freely, no changelog entry. It briefly shipped as a fetched `/gtd-import` skill in v5; that was withdrawn because skills then only refreshed on a schema bump. Plugin skills don't have that problem any more, but importing still happens once per vault, which is the argument for a prompt over a skill. |
 | `docs/demo/` | Source of the README demo: `demo.html` is a scripted animation (a mock of Obsidian + Claude Code, not a recording), `render.mjs` screenshots it frame by frame in headless Chrome and writes `docs/assets/demo.mp4` + `demo.gif` (needs `google-chrome`, `ffmpeg`, Node 22). Run `node docs/demo/render.mjs`; `--stills 5,30` previews single frames. The terminal dialogue paraphrases what the skills do — re-render if a skill's user-visible flow changes. |
+| `tests/` | The upgrade check: fixture vaults at v6, v8, v13 and v16, `upgrade.mjs` (upgrades them with headless Claude Code) and `check.mjs` (compares before and after, no AI). See "Upgrade check" below. Not shipped with the plugin. |
 
 Two notes on the vault files that live nowhere else: the Templater templates and the clippers all
 stamp `kanban_order` as minus the creation time in ms (`-1 * Number(tp.date.now("x"))`,
@@ -64,6 +65,27 @@ grep -n 'schema v[0-9]' plugins/gtd/skills/install/SKILL.md
 Test an install on an empty folder with the local plugin: `claude --plugin-dir ./plugins/gtd`, then
 `/gtd:install`, then `diff -r plugins/gtd/vault <vault>` — only the log line and the placeholder item
 may differ.
+
+### Upgrade check
+
+Run it before releasing a change to `plugins/gtd/vault/`, `skills/update/SKILL.md` or `update.md`:
+
+```sh
+node tests/upgrade.mjs            # all fixtures; or name some: v13 v16. --model <name>, --keep
+node tests/check.mjs v16 <before> <after>   # only the comparison, on a kept run
+```
+
+It uses your Claude quota and takes about 1–2 minutes per fixture. It copies the working tree's plugin
+and `update.md`, so it tests unpushed migrations. Every note must come out byte for byte the same,
+except the keys named in that fixture's `expected.json`; that file also lists the exact board lines a
+migration may change. A failed run keeps its temp folder, with the transcript in `turn-*.jsonl`.
+
+- The fixtures are snapshots of what those versions installed. Don't update them to a newer schema.
+- A new migration that edits notes or boards needs its edit added to each `expected.json`. If it touches
+  a system file the check doesn't know, add the file to `SYSTEM` in `check.mjs`.
+- `_CLAUDE.md`, `_claude` and `_obsidian` are stored with `_` so Claude Code doesn't load them while you
+  work here. The runner renames them in its copy.
+- Obsidian and Templater don't run, so what they do to a file afterwards (the v16 template bug) is not covered.
 
 ## Constraints the prompt text must preserve
 

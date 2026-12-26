@@ -1,0 +1,20 @@
+{
+  "notes": {
+    "GTD/Items/Book the dentist.md": {
+      "status": "next",
+      "updated": "date"
+    }
+  },
+  "boards": {
+    "GTD/Board.base": {
+      "removed": [],
+      "added": []
+    },
+    "Pocket/Board.base": {
+      "removed": [],
+      "added": []
+    }
+  },
+  "claudeKeep": "",
+  "readmeKeep": ""
+}
