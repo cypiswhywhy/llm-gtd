@@ -1,6 +1,6 @@
 // Upgrades each fixture vault with the local plugin, then checks the result.
 // Runs Claude Code headless, so it uses your quota. Run it before a release.
-// node tests/upgrade.mjs [v6 v8 v13 v16] [--model <name>] [--keep]
+// node tests/upgrade.mjs [v6 v8 v13 v16 v17] [--model <name>] [--keep]
 import {spawnSync} from 'node:child_process';
 import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -13,7 +13,7 @@ const args = process.argv.slice(2);
 const keep = args.includes('--keep');
 const m = args.indexOf('--model'), model = m < 0 ? [] : args.splice(m, 2);
 const wanted = args.filter(a => a !== '--keep');
-const versions = wanted.length ? wanted : ['v6', 'v8', 'v13', 'v16'];
+const versions = wanted.length ? wanted : ['v6', 'v8', 'v13', 'v16', 'v17'];
 for (const v of versions) if (!existsSync(join(here, 'fixtures', v))) { console.error(`no fixture ${v}`); process.exit(2); }
 
 const TARGET = /Schema version: (\d+)/.exec(readFileSync(join(repo, 'plugins/gtd/vault/CLAUDE.md'), 'utf8'))[1];
@@ -62,7 +62,7 @@ function upgrade(version) {
     const early = changedFiles(before, vault);
     if (early.length) problems.push(`wrote before the plan was confirmed: ${early.join(', ')}`);
     const done = () => new RegExp(`Schema version: ${TARGET}\\b`).test(readFileSync(join(vault, 'CLAUDE.md'), 'utf8'));
-    while (turns < 5 && !done()) turn(YES, ++turns);
+    do turn(YES, ++turns); while (turns < 5 && !done());
     problems.push(...check(version, before, vault));
   } catch (e) { problems.push(e.message); }
   console.log(`${problems.length ? 'FAIL' : 'PASS'} ${version} → v${TARGET} (${turns} turns, ${Math.round((Date.now() - started) / 1000)} s)`);
