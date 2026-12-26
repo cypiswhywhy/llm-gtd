@@ -1,5 +1,5 @@
 // Compares a vault before and after /gtd:update. No AI, no dependencies.
-// node tests/check.mjs <v6|v8|v13|v16> <before-dir> <after-dir>
+// node tests/check.mjs <v6|v8|v13|v16|v17> <before-dir> <after-dir>
 import {readFileSync, readdirSync, existsSync, statSync} from 'node:fs';
 import {dirname, join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -112,7 +112,7 @@ export function check(version, before, after) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [version, before, after] = process.argv.slice(2);
-  if (!after) { console.error('usage: node tests/check.mjs <v6|v8|v13|v16> <before-dir> <after-dir>'); process.exit(2); }
+  if (!after) { console.error('usage: node tests/check.mjs <v6|v8|v13|v16|v17> <before-dir> <after-dir>'); process.exit(2); }
   const problems = check(version, before, after);
   console.log(problems.length ? `FAIL ${version}\n` + problems.map(p => `  - ${p}`).join('\n') : `PASS ${version}`);
   process.exit(problems.length ? 1 : 0);

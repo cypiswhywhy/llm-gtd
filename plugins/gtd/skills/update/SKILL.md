@@ -24,17 +24,19 @@ The skills themselves need no migrating: they come from the plugin, and updating
 
 3. **Older than v15?** The vault predates the plugin. Its migrations live in the repo's `update.md`: fetch https://raw.githubusercontent.com/cypiswhywhy/llm-gtd/main/update.md and follow that prompt instead of this skill — it ends at v15. Then come back here for anything newer.
 
-4. **Determine the target** = the highest version in the changelog below. If current ≥ target: report "already up to date (vN)" and stop.
+4. **Look for leftover in-vault skills — on every run, even when the vault is up to date.** v15 deletes the old skills, but Claude Code asks before deleting inside `.claude/`, and if that was declined they stayed behind with outdated instructions. On a vault at v15 or newer, look for exactly these folders in `.claude/skills/`: `gtd-triage`, `gtd-review`, `gtd-project`, `gtd-pocket`, `gtd-pocket-import`, `gtd-update`. If any exist, compare each `SKILL.md` with its text in the repo's `update.md` (the URL in step 3) and show me anything I added. An older version's wording is not an addition; if the fetch fails, say the comparison was skipped. If I added something, propose keeping it as its own row: append it **word for word** at the very end of `CLAUDE.md`, under the heading `# Notes from my old GTD skills`. Then propose deleting the folders, as one row of the plan in step 6. Never propose any other skill. When I confirm, delete them with one plain `rm -r` and check they are gone. If the deletion is blocked or declined, say so and give me the same command to type myself, prefixed with `!`.
 
-5. **Plan.** For each version from current+1 up to target, gather that entry's steps in order. Present one migration plan grouped by version, naming the exact files and notes each step touches. Wait for my confirmation.
+5. **Determine the target** = the highest version in the changelog below. If current ≥ target and step 4 found nothing: report "already up to date (vN)" and stop. If step 4 found something, propose that alone.
 
-6. **Apply** confirmed steps in version order. Never delete an item note or a Pocket note. Bump `updated` only on notes whose content actually changes. When a step says to take a file *verbatim from the plugin*, copy it byte for byte from `${CLAUDE_PLUGIN_ROOT}/vault/` — never rewrite it from the changelog's description.
+6. **Plan.** For each version from current+1 up to target, gather that entry's steps in order. Present one migration plan grouped by version, naming the exact files and notes each step touches. Wait for my confirmation.
 
-7. **Bump the marker.** Set `Schema version:` in `CLAUDE.md` to the target.
+7. **Apply** confirmed steps in version order. Never delete an item note or a Pocket note. Bump `updated` only on notes whose content actually changes. When a step says to take a file *verbatim from the plugin*, copy it byte for byte from `${CLAUDE_PLUGIN_ROOT}/vault/` — never rewrite it from the changelog's description.
 
-8. **Log.** Append to `GTD/Log.md`: one `YYYY-MM-DD HH:MM [migrate] vX → vY: <summary>` line per version applied (add a count of notes touched when the batch is large).
+8. **Bump the marker.** Set `Schema version:` in `CLAUDE.md` to the target.
 
-9. **Report** what changed and the version the vault is now on.
+9. **Log.** Append to `GTD/Log.md`: one `YYYY-MM-DD HH:MM [migrate] vX → vY: <summary>` line per version applied (add a count of notes touched when the batch is large). For skills deleted in step 4: `YYYY-MM-DD HH:MM [migrate] vN: removed leftover in-vault skills (<names>)`, where N is the version the vault is on.
+
+10. **Report** what changed and the version the vault is now on.
 
 ## Changelog (oldest first)
 
