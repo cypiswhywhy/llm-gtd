@@ -1,0 +1,26 @@
+{
+  "notes": {
+    "GTD/Items/Buy trail running shoes.md": {
+      "kanban_order": "stamped"
+    },
+    "GTD/Items/Learn to bake bread.md": {
+      "kanban_order": "stamped"
+    },
+    "GTD/Items/Quote from the roofer.md": {
+      "kanban_order": "stamped"
+    }
+  },
+  "boards": {
+    "GTD/Board.base": {
+      "removed": [
+        "  - type: kanban"
+      ],
+      "added": [
+        "  - type: base-board",
+        "    newCardsToTop: true"
+      ]
+    }
+  },
+  "claudeKeep": "",
+  "readmeKeep": ""
+}

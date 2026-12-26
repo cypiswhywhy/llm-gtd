@@ -1,0 +1,27 @@
+{
+  "notes": {},
+  "boards": {
+    "GTD/Board.base": {
+      "removed": [
+        "  - type: kanban",
+        "      - tags",
+        "    groupOrder:",
+        "      - inbox",
+        "      - focus"
+      ],
+      "added": [
+        "  - type: base-board"
+      ]
+    },
+    "Pocket/Board.base": {
+      "removed": [
+        "  - type: kanban"
+      ],
+      "added": [
+        "  - type: base-board"
+      ]
+    }
+  },
+  "claudeKeep": "",
+  "readmeKeep": ""
+}
