@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM-GTD: Getting Things Done for Obsidian with Claude Code</title>
+<meta name="description" content="A Getting Things Done (GTD) system for Obsidian. You drop thoughts in; Claude Code sorts, tags and files them on a kanban board of plain markdown notes.">
+<link rel="canonical" href="https://cypiswhywhy.github.io/llm-gtd/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LLM-GTD: Getting Things Done for Obsidian with Claude Code">
+<meta property="og:description" content="You drop thoughts in. Claude Code sorts, tags and files them on a kanban board of plain markdown notes.">
+<meta property="og:url" content="https://cypiswhywhy.github.io/llm-gtd/">
+<meta property="og:image" content="https://cypiswhywhy.github.io/llm-gtd/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffc72e'/%3E%3Cpath d='M8 8v16M16 8v10M24 8v5' stroke='%23201b2d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "LLM-GTD",
+  "alternateName": "llm-gtd",
+  "description": "A Getting Things Done (GTD) system for Obsidian, run by Claude Code.",
+  "url": "https://cypiswhywhy.github.io/llm-gtd/",
+  "codeRepository": "https://github.com/cypiswhywhy/llm-gtd",
+  "runtimePlatform": "Claude Code",
+  "keywords": "Getting Things Done, GTD, Obsidian, Claude Code, kanban, task management"
+}
+</script>
+<style>
+@font-face{
+  font-family:"Atkinson Hyperlegible Next";
+  src:url(assets/fonts/atkinson-hyperlegible-next.woff2) format("woff2");
+  font-weight:200 800; font-display:swap;
+}
+:root{
+  --yellow:#ffc72e;
+  --ink:#201b2d;
+  --soft:#5b5569;
+  --line:#dcd8e4;
+  --violet:#5b2bc7;
+  --board:#1e1e1e;
+  --column:#292929;
+  --card:#1e1e1e;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 1.125rem/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif}
+a{color:var(--violet);text-underline-offset:.15em}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:3px}
+code{font-family:var(--mono);font-size:.88em}
+img,video{display:block;max-width:100%;height:auto}
+.wrap{max-width:1160px;margin:0 auto;padding:0 1.5rem}
+
+/* Hero */
+.hero{background:linear-gradient(var(--yellow) 0 calc(100% - 9rem),#fff 0)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0;font-weight:650}
+.top a{color:var(--ink)}
+h1{font-size:clamp(2.4rem,6.2vw,4.75rem);line-height:1.02;letter-spacing:-.03em;font-weight:750;max-width:15ch;margin:clamp(1.5rem,5vw,3.5rem) 0 1.25rem;text-wrap:balance}
+.lede{font-size:clamp(1.2rem,2vw,1.4rem);line-height:1.45;max-width:38ch;margin:0 0 2.5rem}
+
+/* The board: drawn like the real one */
+.board{background:var(--board);color:#dcdcdc;border-radius:10px;padding:1rem;font-size:.95rem;line-height:1.35}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;min-height:2.9rem;margin-bottom:1rem}
+.run p{margin:0;flex:1 1 18rem}
+.run button{font:650 1rem/1 "Atkinson Hyperlegible Next",system-ui,sans-serif;background:var(--yellow);color:var(--ink);border:0;border-radius:6px;padding:.85rem 1.1rem;cursor:pointer}
+.run button:hover{background:#ffd869}
+.run button:focus-visible{outline-color:#fff}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.6rem;min-height:28.5rem}
+.col{background:var(--column);border-radius:7px;padding:.5rem;min-height:4.5rem}
+.col h2{font-size:1rem;font-weight:650;margin:.15rem .3rem .55rem}
+.col ul{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.item{background:var(--card);border:1px solid #3a3a3a;border-radius:5px;padding:.6rem .65rem;overflow-wrap:anywhere}
+.item.new{border-color:var(--yellow)}
+.pill{display:table;font-size:.8rem;font-weight:600;border-radius:4px;padding:.05rem .4rem;margin-bottom:.35rem}
+.home{background:#7a3fe0;color:#fff}.health{background:#c92579;color:#fff}.travel,.work{background:var(--yellow);color:var(--ink)}
+.plan{display:block;margin-top:.35rem;color:var(--yellow);font-size:.88rem}
+
+/* Sections */
+section{padding-top:clamp(4rem,9vw,7rem)}
+section h2{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.1;letter-spacing:-.02em;font-weight:720;margin:0 0 1rem;text-wrap:balance}
+section p{max-width:62ch;margin:0 0 1rem}
+.media{border-radius:8px;width:100%;margin-top:2rem;background:var(--board)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem 4rem;align-items:center}
+.split .media{margin-top:0}
+.commands{margin:2rem 0 0;border-top:1px solid var(--line)}
+.commands div{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:.25rem 2rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.commands dt{font-weight:650}
+.commands dd{margin:0;max-width:62ch}
+.steps{padding-left:1.4rem;margin:2rem 0 0;max-width:48rem}
+.steps li{padding-left:.5rem;margin-bottom:1.5rem}
+.steps li::marker{font-weight:750}
+.shell{background:var(--board);color:#eee;border-radius:8px;margin-top:.75rem;padding:1rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;justify-content:space-between}
+.shell pre{margin:0;flex:1 1 20rem;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem;line-height:1.6}
+.shell button{font:650 .95rem/1 "Atkinson Hyperlegible Next",system-ui,sans-serif;background:transparent;color:#fff;border:1px solid #777;border-radius:6px;padding:.65rem .9rem;cursor:pointer}
+.shell button:hover{border-color:#fff}
+.shell button:focus-visible{outline-color:var(--yellow)}
+.faq h3{font-size:1.2rem;margin:2rem 0 .3rem}
+footer{margin-top:clamp(4rem,9vw,7rem);background:var(--yellow);padding:2.5rem 0}
+footer p{margin:0;max-width:62ch}
+footer a{color:var(--ink)}
+@media (max-width:900px){
+  .cols{grid-template-columns:repeat(3,minmax(0,1fr));min-height:0}
+  .split{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 1.1rem}
+  .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .commands div{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top"><span>LLM-GTD</span><a href="https://github.com/cypiswhywhy/llm-gtd">View on GitHub</a></div>
+    <h1>Getting Things Done in Obsidian, filed by Claude Code</h1>
+    <p class="lede">You drop thoughts in. Claude sorts, tags and files them. You only decide what to do next.</p>
+    <div class="board" id="board">
+      <div class="run">
+        <p id="say" role="status">Five loose thoughts, waiting in the inbox.</p>
+        <button type="button" id="go" hidden>Run /gtd:triage</button>
+      </div>
+      <div class="cols">
+        <div class="col" data-col="inbox"><h2>inbox</h2><ul>
+          <li class="item" data-to="someday" data-tag="home" data-title="Standing desk idea">standing desk idea</li>
+          <li class="item" data-to="next" data-tag="health" data-title="Book a dentist check-up">dentist</li>
+          <li class="item" data-to="next" data-tag="home" data-title="Reply to the landlord about the heating">landlord heating again</li>
+          <li class="item" data-to="someday" data-tag="travel" data-title="Plan a trip to Japan">japan trip??</li>
+          <li class="item" data-to="focus" data-tag="work" data-title="Write the quarterly report intro">quarterly report intro</li>
+        </ul></div>
+        <div class="col" data-col="focus"><h2>focus</h2><ul></ul></div>
+        <div class="col" data-col="next"><h2>next</h2><ul></ul></div>
+        <div class="col" data-col="someday"><h2>someday</h2><ul></ul></div>
+        <div class="col" data-col="waiting"><h2>waiting</h2><ul></ul></div>
+        <div class="col" data-col="done"><h2>done</h2><ul></ul></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>See it run in 84 seconds</h2>
+    <p>An animated walkthrough: install, capture a few notes, let Claude file them, then turn a big goal into one next step.</p>
+    <p>The video was made before LLM-GTD became a plugin. Commands now use a colon (<code>/gtd:triage</code>, not <code>/gtd-triage</code>), and installing takes the two commands <a href="#install">below</a>.</p>
+    <video class="media" controls preload="none" playsinline width="1920" height="1080" poster="assets/demo-poster.jpg" aria-label="Animated demo of LLM-GTD in Obsidian and Claude Code, no sound">
+      <source src="assets/demo.mp4" type="video/mp4">
+    </video>
+  </section>
+
+  <section>
+    <h2>A few commands run the whole system</h2>
+    <p>Type them in Claude Code, in your vault folder. Claude shows you its plan and waits for your yes before it files anything.</p>
+    <dl class="commands">
+      <div><dt><code>/gtd:triage</code></dt><dd>Empties the inbox. Every item gets tags and a suggested column.</dd></div>
+      <div><dt><code>/gtd:review</code></dt><dd>Your weekly check-up. Finds stuck projects and stale cards, and archives old done items.</dd></div>
+      <div><dt><code>/gtd:project</code></dt><dd>Turns a big goal into small steps, and puts only the first one on the board.</dd></div>
+      <div><dt><code>/gtd:pocket</code></dt><dd>Moves finished things worth keeping, like a good article or a recipe, to a separate board.</dd></div>
+    </dl>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2>Big goals show one step at a time</h2>
+      <p>“Buy a flat” never gets started, because it is a result and not an action. <code>/gtd:project</code> asks what finished looks like, then writes small steps with time estimates into a project note.</p>
+      <p>Only the active step becomes a card. If a project sits still for 14 days, the weekly review names the stuck step and suggests one fix.</p>
+    </div>
+    <img class="media" src="assets/project.png" width="1500" height="840" loading="lazy" alt="A project note in Obsidian: the outcome, then a checklist of small steps with time estimates, the first one ticked off">
+  </section>
+
+  <section id="install">
+    <h2>Install it in your Obsidian vault</h2>
+    <p>You need <a href="https://obsidian.md">Obsidian</a> 1.10.2 or newer and <a href="https://claude.com/claude-code">Claude Code</a>. A new vault or an existing one both work.</p>
+    <ol class="steps">
+      <li>In Obsidian, open Settings, then Community plugins. Install and enable <strong>Base Board</strong> (2.6.0 or newer) and <strong>Templater</strong>.</li>
+      <li>In a terminal, in your vault folder, run:
+        <div class="shell"><pre id="cmd"><code>claude plugin install gtd --marketplace cypiswhywhy/llm-gtd --scope project
+claude "/gtd:install"</code></pre><button type="button" id="copy" hidden>Copy commands</button></div>
+      </li>
+      <li>In Settings, then Templater, turn on <em>Trigger Templater on new file creation</em>. Add two folder templates: <code>Templates/GTD Item.md</code> for <code>GTD/Items</code>, and <code>Templates/Pocket Note.md</code> for <code>Pocket/Notes</code>.</li>
+      <li>Open <code>GTD/Board.base</code>. That is your board.</li>
+    </ol>
+  </section>
+
+  <section class="faq">
+    <h2>Before you install</h2>
+    <h3>What is Getting Things Done?</h3>
+    <p>Getting Things Done, or GTD, is David Allen’s method for managing tasks: write everything down in one inbox, decide the next action for each thing, and review the lists every week. LLM-GTD leaves the deciding to you and gives the sorting to Claude.</p>
+    <h3>Is it safe in a vault I already use?</h3>
+    <p>Yes. It adds its own <code>GTD/</code>, <code>Pocket/</code> and <code>clipper/</code> folders, two templates, a section in <code>CLAUDE.md</code> and <code>README.md</code>, and the plugin’s entry in <code>.claude/settings.json</code>. If one of its files would collide with yours, it stops and asks.</p>
+    <h3>Where are my tasks stored?</h3>
+    <p>In your vault, one plain markdown note per task. When you run a command, Claude Code reads the notes it needs, so their text is sent to Claude.</p>
+    <h3>Can I move in from Notion?</h3>
+    <p>Yes. Export your database as Markdown &amp; CSV, then follow <a href="https://github.com/cypiswhywhy/llm-gtd#coming-from-notion">the Notion import steps</a>. Nothing is written until you approve how your statuses map to the board.</p>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p>The full guide, the source and the issue tracker are <a href="https://github.com/cypiswhywhy/llm-gtd">on GitHub</a>. LLM-GTD is an independent project, not made by Obsidian, Anthropic or the David Allen Company.</p>
+</div></footer>
+
+<script>
+(() => {
+  const board = document.getElementById('board'), go = document.getElementById('go'), say = document.getElementById('say');
+  const items = [...board.querySelectorAll('.item')].map(el => ({el, raw: el.textContent, ...el.dataset}));
+  const list = name => board.querySelector(`[data-col="${name}"] ul`);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const pill = tag => Object.assign(document.createElement('span'), {className: 'pill ' + tag, textContent: tag});
+
+  // Move the cards, then play each one from where it was.
+  const move = change => {
+    const from = items.map(i => i.el.getBoundingClientRect());
+    change();
+    if (calm.matches) return;
+    items.forEach((i, n) => {
+      const to = i.el.getBoundingClientRect();
+      i.el.animate([{transform: `translate(${from[n].left - to.left}px,${from[n].top - to.top}px)`}, {transform: 'none'}],
+        {duration: 520, delay: n * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'});
+    });
+  };
+  const states = [
+    {button: 'Run /gtd:triage', text: 'Five loose thoughts, waiting in the inbox.', enter: () => move(() => items.forEach(i => {
+      i.el.replaceChildren(i.raw); i.el.classList.remove('new'); list('inbox').append(i.el);
+    }))},
+    {button: 'Yes, file them', text: 'Claude suggests a tag and a column for each one. Nothing has moved yet.', enter: () => items.forEach(i => {
+      const plan = Object.assign(document.createElement('span'), {className: 'plan', textContent: `${i.tag}, to ${i.to}`});
+      i.el.append(plan); i.el.classList.add('new');
+    })},
+    {button: 'Start again', text: 'Inbox empty. Every card is now a clear action, or safely parked for later.', enter: () => move(() => items.forEach(i => {
+      i.el.replaceChildren(pill(i.tag), i.title); i.el.classList.remove('new'); list(i.to).append(i.el);
+    }))},
+  ];
+  let at = 0;
+  go.hidden = false;
+  go.addEventListener('click', () => {
+    at = (at + 1) % states.length;
+    states[at].enter(); say.textContent = states[at].text; go.textContent = states[at].button;
+  });
+
+  const copy = document.getElementById('copy');
+  if (navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent + '\n'); copy.textContent = 'Copied'; }
+      catch { copy.textContent = 'Select the text to copy it'; }
+      setTimeout(() => copy.textContent = 'Copy commands', 2000);
+    });
+  }
+})();
+</script>
+</body>
+</html>
