@@ -1,82 +1,14 @@
 # Moving an existing system into an LLM-GTD vault
 
-A self-contained prompt for bulk-loading an existing task system — a **Notion** export, or any
-plain CSV — into a vault that already has LLM-GTD installed. Paste it into Claude Code at the
-vault's root.
-
-It surveys the export, proposes a mapping from the old status vocabulary onto the six GTD statuses,
-folds the old tags onto the vault's existing tag vocabulary, and only then writes item notes.
-Propose-then-apply, logged, non-destructive, and nothing outside `GTD/`.
-
-**There is no `/gtd-import` skill, on purpose.** Importing is a once-per-vault job. Installing a
-command into every vault to do it — and then keeping that copy up to date forever — costs more than
-pasting this page in the one time you need it.
-
-- **No LLM-GTD yet?** Run [`install.md`](install.md) first — this prompt writes items against a
-  schema that has to already be there.
-- **Vault below schema v5?** `GTD/Attachments/` and the `[import]` log op arrived in v5. Run
-  [`update.md`](update.md) first if you want those; the import works either way and will tell you.
-
-## Exporting from Notion first
-
-In Notion: **⋯ → Export**, and choose:
-
-| Setting | Value |
-|---|---|
-| Export format | **Markdown & CSV** — *not* HTML or PDF |
-| Include content | **Everything** |
-| Include databases | **All rows** (not just the current view) |
-| Create folders for subpages | **On** |
-
-You get a `.zip` — several `-Part-N.zip` files if the workspace is large. Export at the workspace
-level to get everything, or export a single database if you only want that one. A CSV-only export
-works too; you just get properties without page bodies.
-
-## Where to put the export
-
-**Make a folder called `.gtd-import/` at the root of your vault and drop the zip (or zips) in.**
-That's it — you don't need to unzip anything.
-
-```
-your-vault/
-  .gtd-import/          ← drop Export-abc123.zip here
-  GTD/
-  CLAUDE.md
-```
-
-The leading dot is the whole trick: **Obsidian ignores dot-folders**, so an export can sit inside
-the vault without being indexed, without stray Notion pages appearing in search, and without
-anything landing on your board. And because Claude Code already runs at the vault root, the import
-finds it with no path to type.
-
-You don't *have* to use it. The import looks in these places, in order, before it asks you anything:
-
-1. `.gtd-import/` at the vault root — the documented spot
-2. the vault root itself — a stray `Export-*.zip`
-3. `~/Downloads/` — where your browser actually put it, and usually where it still is
-4. the vault's parent folder
-
-So in practice you can also just leave the zip in Downloads and say "import my Notion export".
-
-Two cautions:
-
-- **If your vault is a git repo**, add `.gtd-import/` to `.gitignore` before you start. A Notion
-  export runs to hundreds of megabytes. The import checks this and offers to add the line.
-- **Don't unzip into a normal folder inside the vault** (`Notion export/`, `Import/`). That one
-  Obsidian *does* index, and you get hundreds of untracked pages in your vault. Dot-folder or
-  outside the vault — nothing in between.
-
-Once the import finishes, `.gtd-import/` is yours to delete. Nothing references it afterwards.
-
-## The prompt
-
-Open a terminal at the vault's root, run Claude Code, and paste this in:
+A prompt that loads a **Notion** export, or any CSV, into a vault that already has LLM-GTD. Paste the
+part between the two lines into Claude Code, in the vault folder. How to export and where to put the
+file: [docs/usage/import-notion.md](docs/usage/import-notion.md).
 
 ---
 
-Import an existing task system into this LLM-GTD Obsidian vault. It already has LLM-GTD installed (a `CLAUDE.md` schema, `GTD/` with a board and item notes, and the `/gtd-triage`, `/gtd-review`, `/gtd-update` skills) — read that `CLAUDE.md` first and treat it as binding. Follow everything below against my export.
+Import an existing task system into this LLM-GTD Obsidian vault. It already has LLM-GTD installed (a `CLAUDE.md` schema, `GTD/` with a board and item notes, and the `/gtd:triage`, `/gtd:review` and `/gtd:update` commands of the `gtd` plugin) — read that `CLAUDE.md` first and treat it as binding. Follow everything below against my export.
 
-Import is a **capture** operation, not a triage. The goal is to get everything in, correctly statused and tagged, with nothing silently lost. Deciding what actually deserves attention comes afterwards, from `/gtd-triage` and `/gtd-review`.
+Import is a **capture** operation, not a triage. The goal is to get everything in, correctly statused and tagged, with nothing silently lost. Deciding what actually deserves attention comes afterwards, from `/gtd:triage` and `/gtd:review`.
 
 If `CLAUDE.md` says the schema version is below 5, say so once — `GTD/Attachments/` and the `[import]` log op arrived in v5, and `update.md` adds them — then carry on regardless; the import doesn't depend on the marker.
 
@@ -240,14 +172,3 @@ The same flow with steps trimmed: no bodies, no attachments, no internal links. 
 Ask me nothing until you've searched for the export and surveyed it; then show me the mapping before you write anything.
 
 ---
-
-## Why this is a prompt and not a skill
-
-Earlier versions installed a `/gtd-import` skill into the vault, fetched from this file. That
-created a delivery problem with no clean fix: `/gtd-update` only refreshes a vault when the
-**schema version** rises, so edits to this file never reached vaults that had already installed
-the skill — and bumping the schema for a wording change is absurd.
-
-Importing happens once per vault. A prompt you paste is always the current one, needs no install
-step, no migration, and no changelog entry. Nothing here is version-stamped, so there is nothing
-to keep in sync — edit this file freely.

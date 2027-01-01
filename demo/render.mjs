@@ -1,6 +1,6 @@
 // Renders demo.html into the README demo. Needs google-chrome, ffmpeg and Node 22.
-// node docs/demo/render.mjs                -> docs/assets/demo.mp4 + demo.gif
-// node docs/demo/render.mjs --stills 5,30  -> PNG previews of single frames (path printed)
+// node demo/render.mjs                -> docs/assets/demo.mp4 + demo.gif
+// node demo/render.mjs --stills 5,30  -> PNG previews of single frames (path printed)
 import {spawn} from 'node:child_process';
 import {writeFileSync, mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -8,7 +8,7 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const assets = join(here, '..', 'assets');
+const assets = join(here, '..', 'docs', 'assets');
 const FPS = 30, PORT = 9337;
 const args = process.argv.slice(2);
 const stills = args[0] === '--stills' ? args[1].split(',').map(Number) : null;
