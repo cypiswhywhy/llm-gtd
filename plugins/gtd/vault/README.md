@@ -2,7 +2,7 @@
 
 A GTD board and a Pocket board, kept by Claude Code. You capture and decide; Claude does the bookkeeping. The rules live in `CLAUDE.md`.
 
-**Capture.** Make a new note in `GTD/Items/`, or clip a page with the Obsidian Web Clipper after importing `clipper/gtd-clipper-template.json`. New notes fill in their frontmatter through the Templater folder template.
+**Capture.** Make a new note in `GTD/Items/`, or clip a page with the Obsidian Web Clipper (see below). New notes fill in their frontmatter through the Templater folder template.
 
 **The board.** Open `GTD/Board.base`. It has four views: Board, Inbox, Stale and All items. The `Base Board` plugin draws it.
 
@@ -10,7 +10,13 @@ A GTD board and a Pocket board, kept by Claude Code. You capture and decide; Cla
 - Dragging a card to another column changes its `status`.
 - Dragging within a column replaces that column's `kanban_order` values with the order you dropped the cards in.
 
-**Pocket.** `Pocket/Board.base` is a separate board for content worth keeping once its task is done, one column per category. `clipper/pocket-clipper-template.json` clips straight into it.
+**Pocket.** `Pocket/Board.base` is a separate board for content worth keeping once its task is done, one column per category. The `Pocket` clipper template clips straight into it.
+
+**Web Clipper.** Two templates: `clipper/gtd-clipper-template.json` (`GTD Inbox`) clips to the inbox, `clipper/pocket-clipper-template.json` (`Pocket`) to Pocket's unsorted column. Import each one in the browser extension: Settings → open any template → Import.
+
+- **Pick the template by hand** in the menu at the top of the clipper. Both have empty triggers, so no page selects them for you.
+- **The first template in the extension's list is the one you get when you pick nothing.** An import goes to the top of that list, so drag the one you want as your fallback back to the top: `Default` for ordinary clips, `GTD Inbox` if most clips are things to do.
+- **Don't copy the GTD values into `Default`.** While it is first in the list, every clip would land in the inbox unless you pick another template or a trigger matches.
 
 **Commands** (from the `gtd` Claude Code plugin):
 

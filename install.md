@@ -16,6 +16,10 @@ It works on a **fresh vault** or an **existing one**. Everything it writes lives
    `--scope project` records the plugin in the vault's `.claude/settings.json`, so the `/gtd:*` commands appear only in this vault.
 3. **Run `/gtd:install`** in Claude Code at the vault root. It writes the schema (`CLAUDE.md`), both boards, the templates and the clipper templates.
 4. **Flip one switch** — no prompt can do it, it lives in Templater's settings. Settings → Templater → turn on **Trigger Templater on new file creation**, then under **Folder Templates** add folder `GTD/Items` → template `Templates/GTD Item.md` and folder `Pocket/Notes` → template `Templates/Pocket Note.md`. Now any note you create in either folder, from a board's `+` button too, gets the schema frontmatter. The templates fill in only the keys a note is missing, so a card added to the `next` column stays in `next`.
+5. **Optional: clip from the browser.** In the [Obsidian Web Clipper](https://obsidian.md/clipper) extension: Settings → open any template → **Import** → `clipper/gtd-clipper-template.json`, then the same with `clipper/pocket-clipper-template.json`.
+   - Both have empty triggers, so no page selects them: **pick `GTD Inbox` or `Pocket` by hand** in the menu at the top of the clipper.
+   - If you pick nothing, you get the first template in the list, and an import goes to the top. Drag `Default` back to the top, unless you want another fallback.
+   - Don't copy the GTD values into `Default`. While it is first, every clip would land in the inbox unless you pick another template or a trigger matches.
 
 Card order inside a column is the plugin's own `kanban_order` property, **not** the Bases "Sort" setting — `Base Board` ignores that on a kanban view by design. Every new item is stamped with minus its creation timestamp, so the newest sits at the top of its column. Dragging still works and takes precedence.
 

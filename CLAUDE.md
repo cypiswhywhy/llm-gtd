@@ -33,9 +33,16 @@ stamp `kanban_order` as minus the creation time in ms (`-1 * Number(tp.date.now(
 `{{date|date:"x"|calc:"*-1"}}`), and the clipper's property type must be `number` — as text it sorts
 as a string and falls below every real number.
 
+Both clippers ship with `"triggers": []` on purpose: the same page can be something to do or something
+to keep, so the human picks. With no trigger match Web Clipper uses the **first template in its list**
+(`templates[0]` in its `popup.ts`), and an import is put first. So the docs must say: pick by hand,
+drag the wanted fallback back to the top, and don't copy the GTD values into `Default`. That text is
+in `README.md`, `install.md`, `install.html`, `docs/index.html` (short), the install skill's report and
+the vault `README.md` — change them together.
+
 ## Schema versioning — the core invariant
 
-The vault `CLAUDE.md` carries a `**Schema version: N.**` marker (**currently 17**). Changing anything
+The vault `CLAUDE.md` carries a `**Schema version: N.**` marker (**currently 18**). Changing anything
 in `plugins/gtd/vault/` that an existing vault already has is a schema change:
 
 1. Append a `### vN → vN+1` entry to the changelog in `plugins/gtd/skills/update/SKILL.md`.

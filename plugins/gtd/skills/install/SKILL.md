@@ -41,10 +41,16 @@ Report which of the files below already existed and how you handled each before 
 
 - Empty folders `GTD/Items/`, `GTD/Projects/`, `GTD/Archive/` and `Pocket/Notes/` (add one placeholder item in `GTD/Items/` so I can see the format, with the frontmatter the template prints for an empty note — `status: inbox`, `tags: []`, today's `created` and `updated`, an empty `source:`, and `kanban_order` minus the current time in milliseconds — then run the settle check from rule 10 of `CLAUDE.md` on it).
 - **Nothing in `.obsidian/`.** Do not create CSS snippets and do not edit `appearance.json` or any other Obsidian config — the `Base Board` plugin needs no styling help from us.
-- Log the initial setup as the first line after the `---` in `GTD/Log.md`: `YYYY-MM-DD HH:MM [capture] Vault initialized (schema v17): boards, templates, schema created.`
+- Log the initial setup as the first line after the `---` in `GTD/Log.md`: `YYYY-MM-DD HH:MM [capture] Vault initialized (schema v18): boards, templates, schema created.`
 
 ## Report
 
 Say what you made, then tell me the one step no prompt can do, because it lives in Obsidian's own plugin settings: Settings → Templater → turn on **Trigger Templater on new file creation**, then under **Folder Templates** add folder `GTD/Items` → template `Templates/GTD Item.md` and folder `Pocket/Notes` → template `Templates/Pocket Note.md`. Never attempt it yourself.
+
+Then tell me the optional step, only needed to clip web pages. It lives in the browser, so never attempt it either: in the Obsidian Web Clipper extension, Settings → open any template → **Import** → `clipper/gtd-clipper-template.json`, then the same with `clipper/pocket-clipper-template.json`. Include these three points:
+
+- Both templates have empty triggers, so no page selects them: pick `GTD Inbox` or `Pocket` by hand in the menu at the top of the clipper.
+- If nothing is picked and no trigger matches, the first template in the list is used, and an import goes to the top. Drag the wanted fallback, usually `Default`, back to the top.
+- Don't copy the GTD values into `Default`. While it is first, every clip would land in the inbox unless another template is picked or a trigger matches.
 
 Before writing anything, confirm you understand the schema, then create all of the above in one pass.

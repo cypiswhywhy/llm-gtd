@@ -71,11 +71,27 @@ of statuses.
 
 - **Read it, drag it to done, then `/gtd:pocket`.** It proposes a category and tags, and moves the note
   once you say yes. `/gtd:triage` and `/gtd:review` suggest it too.
-- **Already know you want to keep it?** Clip it with the Pocket web-clipper template. It lands in the
-  unsorted column until `/gtd:pocket` files it.
+- **Already know you want to keep it?** Clip it with the `Pocket` [web-clipper template](#clip-from-the-browser).
+  It lands in the unsorted column until `/gtd:pocket` files it.
 - **Already have a folder of saved articles?** `/gtd:pocket-import <folder>` goes through it with you,
   20 notes at a time, and moves only the ones you say yes to. The rest stay where they are.
 - **A new category is just a new column.** Nothing to set up.
+
+## Clip from the browser
+
+Optional. Uses the [Obsidian Web Clipper](https://obsidian.md/clipper) browser extension.
+
+1. In the extension: Settings → open any template → **Import** → `clipper/gtd-clipper-template.json` from
+   your vault. Do the same with `clipper/pocket-clipper-template.json`.
+2. In the template list, drag `Default` back to the top. Imports land above it, and the top template is
+   the one you get when you pick nothing.
+3. When you clip, pick `GTD Inbox` (to do) or `Pocket` (to keep) in the menu at the top of the clipper.
+
+- **Nothing picks them for you.** Both templates have empty triggers, so no page selects them. Want one
+  picked automatically on some sites? Add their URLs under *Template triggers*.
+- **Don't copy the GTD values into `Default`.** While it's at the top, every clip would land in the inbox
+  unless you pick another template or a trigger matches. Want exactly that? Drag `GTD Inbox` to the top
+  instead.
 
 ## Coming from Notion
 
