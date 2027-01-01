@@ -16,6 +16,6 @@ The repo is a marketplace with one plugin, `gtd` (schema v15). Skills run from t
 ## Consequences
 
 - A skill lives in one file, and changing it needs no migration.
-- Nothing reaches users until `version` in `plugin.json` is raised, so unfinished work on `main` is safe.
+- An installed plugin changes only when `version` in `plugin.json` is raised. New installs, and vaults moving over from before the plugin, take what is on `main`.
 - Commands changed their names, from `/gtd-triage` to `/gtd:triage`.
 - `update.md` and the old skill texts in it must stay at the same address.

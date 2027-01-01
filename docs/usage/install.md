@@ -53,7 +53,7 @@ Your other notes are not read, moved or changed. The one exception is a folder y
 |---|---|---|
 | It stops and reports a collision | One of its files or folders already exists | Tell it to rename, merge or skip. It never overwrites. |
 | It sends you to `/gtd:update` | The vault already has LLM-GTD | [Update](update.md) instead |
-| New notes have no frontmatter (the fields at the top) | The Templater switch in step 3 is off | Do step 3; `/gtd:triage` fills the gaps in older items |
+| New notes have no frontmatter (the fields at the top) | The Templater switch in step 3 is off | Do step 3. In notes you already made, add `status: inbox`; `/gtd:triage` then fills in the rest |
 | `GTD/Board.base` shows an unknown view | `Base Board` is missing or older than 2.6.0 | Install or update it |
 
 ## How it works

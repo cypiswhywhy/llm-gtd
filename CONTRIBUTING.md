@@ -56,4 +56,4 @@ Add a record to [`docs/internals/adrs/`](docs/internals/adrs/README.md) when a c
 
 Raise `version` in `plugins/gtd/.claude-plugin/plugin.json` and push to `main`. Until the version changes, a push reaches no installed plugin. New installs do get whatever is on `main`.
 
-Three files skip that and are **live as soon as they reach `main`**: `update.md`, `import-notion.md` and the [web page](docs/internals/website.md).
+Some files skip that and are **live as soon as they reach `main`**: `update.md`, `import-notion.md` and the [web page](docs/internals/website.md). So are `CLAUDE.md` and `README.md` in `plugins/gtd/vault/`, for vaults that move over from before the plugin.
